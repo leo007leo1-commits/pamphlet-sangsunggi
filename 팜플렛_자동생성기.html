@@ -3,6 +3,9 @@
 <head>
 <meta charset="utf-8">
 <title>팜플렛 자동생성기</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Cute+Font&family=Do+Hyeon&family=East+Sea+Dokdo&family=Gothic+A1:wght@400;700;900&family=Gowun+Batang:wght@400;700&family=Gowun+Dodum&family=Hahmlet:wght@400;700&family=IBM+Plex+Sans+KR:wght@400;700&family=Jua&family=Nanum+Myeongjo:wght@400;700;800&family=Nanum+Pen+Script&family=Noto+Sans+KR:wght@400;500;700;900&family=Noto+Serif+KR:wght@400;700&family=Single+Day&family=Song+Myung&display=swap" rel="stylesheet">
 <style>
 :root{
   --ui-bg:#f4f5f7; --ui-panel:#ffffff; --ui-border:#e2e4e8; --ui-text:#23262b;
@@ -752,6 +755,27 @@ function blankImg(){ return { id:uid(), src:'', caption:'', best:false, fit:'con
 function blankColor(){ return { id:uid(), name:'', stock:0 }; }
 function uid(){ return 'id'+Math.random().toString(36).slice(2,10)+Date.now().toString(36); }
 
+/* 설명카드(카톡 발송용)에 쓸 한글 지원 구글폰트 모음. 분위기별로 다양하게 골라뒀다 —
+   모던/고급명조/캐주얼/손글씨 등. value는 실제 font-family명, label은 드롭다운 표시용. */
+const KAKAO_FONT_OPTIONS = [
+  { value:"'Noto Sans KR', sans-serif", label:'Noto Sans KR (기본 산스)' },
+  { value:"'Gothic A1', sans-serif", label:'Gothic A1 (깔끔 고딕)' },
+  { value:"'IBM Plex Sans KR', sans-serif", label:'IBM Plex Sans (모던 산스)' },
+  { value:"'Noto Serif KR', serif", label:'Noto Serif KR (고급 명조)' },
+  { value:"'Gowun Batang', serif", label:'Gowun Batang (우아한 명조)' },
+  { value:"'Gowun Dodum', sans-serif", label:'Gowun Dodum (단정한 고딕)' },
+  { value:"'Hahmlet', serif", label:'Hahmlet (세련된 세리프)' },
+  { value:"'Song Myung', serif", label:'Song Myung (클래식 명조)' },
+  { value:"'Nanum Myeongjo', serif", label:'Nanum Myeongjo (전통 명조)' },
+  { value:"'Jua', sans-serif", label:'Jua (동글동글 캐주얼)' },
+  { value:"'Do Hyeon', sans-serif", label:'Do Hyeon (굵은 임팩트)' },
+  { value:"'Black Han Sans', sans-serif", label:'Black Han Sans (강렬한 헤드라인)' },
+  { value:"'Nanum Pen Script', cursive", label:'Nanum Pen Script (손글씨)' },
+  { value:"'East Sea Dokdo', cursive", label:'East Sea Dokdo (캐주얼 손글씨)' },
+  { value:"'Single Day', cursive", label:'Single Day (발랄한 손글씨)' },
+  { value:"'Cute Font', cursive", label:'Cute Font (귀여운 손글씨)' }
+];
+
 /* 카톡 발송용 모드 전용 데이터: 제품마다 "설명카드"(이름·가격·자유텍스트를 타이핑하면
    표지처럼 디자인된 이미지로 렌더링됨, 사진 첨부 아님) + 사진 여러장(첨부한 만큼).
    영업출력물/신상연락 데이터(products)와는 완전히 분리된 별도 목록이라 서로 영향 없다. */
@@ -776,10 +800,10 @@ function defaultState(){
     products:[ freshProduct() ],
     kakaoItems:[ freshKakaoItem() ],
     kakaoCardStyle:{
-      title:{ size:34, color:'#222222', bold:true, align:'left' },
-      price:{ size:26, color:'#c30d22', bold:true, align:'left' },
-      colorLine:{ size:20, color:'#555555', bold:false, align:'left' },
-      desc:{ size:22, color:'#333333', bold:false, align:'left' }
+      title:{ size:90, color:'#222222', bold:true, align:'left', font:KAKAO_FONT_OPTIONS[0].value },
+      price:{ size:65, color:'#c30d22', bold:true, align:'left', font:KAKAO_FONT_OPTIONS[0].value },
+      colorLine:{ size:45, color:'#000000', bold:true, align:'left', font:KAKAO_FONT_OPTIONS[0].value },
+      desc:{ size:26, color:'#333333', bold:false, align:'left', font:KAKAO_FONT_OPTIONS[0].value }
     },
     activeSlot:null
   };
@@ -800,7 +824,7 @@ const BUILTIN_PRESETS = {
   subtitle: [{"id":"idiraf6iw2mqou0zm1","name":"수프","text":"INSTAGRAM : soup_wholesale\nPHONE: 010-8703-3757\nKAKAOTALK: soup\n신상마켓: 주식회사 수프 (soup)\n남평화 2층 141호"},{"id":"idbngb7z46mqoxv7im","name":"페이지","text":"INSTAGRAM : @page_wholesale\nSTORE : 010-4850-3757\nDESIGNER : 010-4181-5329\nNUZZON : 6F - 202"},{"id":"idmvh5sscxmqrfm4d6","name":"디티엠","text":"INSTAGRAM : dtm_wholesale\nPHONE: 010-8942-3757\nKAKAOTALK: dtm137\n신상마켓: 디티엠\n남평화 2층 137호"},{"id":"idjx6lo6e7mqrj0vpj","name":"파프리카","text":"INSTAGRAM : paprika_wholesale\nPHONE: 010-3226-3100\nKAKAOTALK: paprika\n신상마켓: 파프리카(paprika)\n디오트 3층 i10호","size":5,"color":"#000000"}],
   title: [{"id":"id8p9ak771mqrh1112","name":"페이지 신상","text":"2026 PAGE SUMMER\nNEW ITEM"},{"id":"ido71slz2gmqrh1cy3","name":"파프리카 여름신상","text":"2026 PAPRIKA SUMMER\nNEW ITEM"}],
   theme: [],
-  kakaoCardStyle: [{"id":"idjld0fjbmmqt0wgsh","name":"잘보이는세팅","style":{"title":{"size":90,"color":"#222222","bold":true,"align":"left"},"price":{"size":65,"color":"#c30d22","bold":true,"align":"left"},"desc":{"size":26,"color":"#333333","bold":false,"align":"left"},"colorLine":{"size":45,"color":"#000000","bold":true,"align":"left"}}}]
+  kakaoCardStyle: []
 };
 
 const PRESET_KEY='pamphletSubtitlePresets_v1';
@@ -1067,6 +1091,7 @@ function migrateState(s){
       if(s.kakaoCardStyle[k].color===undefined) s.kakaoCardStyle[k].color = dCardStyle[k].color;
       if(s.kakaoCardStyle[k].bold===undefined) s.kakaoCardStyle[k].bold = dCardStyle[k].bold;
       if(s.kakaoCardStyle[k].align===undefined) s.kakaoCardStyle[k].align = dCardStyle[k].align;
+      if(s.kakaoCardStyle[k].font===undefined) s.kakaoCardStyle[k].font = dCardStyle[k].font;
     }
   });
   (s.products||[]).forEach(p=>{
@@ -1274,6 +1299,10 @@ function saveKakaoCardStylePresets(arr){
 function buildKakaoCardStyleCard(){
   const c=document.createElement('div'); c.className='card';
 
+  const fontOptionsHTML = (selected)=> KAKAO_FONT_OPTIONS.map(f=>
+    `<option value="${esc(f.value)}" style="font-family:${f.value};" ${f.value===selected?'selected':''}>${esc(f.label)}</option>`
+  ).join('');
+
   const rowHTML = (key, label)=>{
     const s = state.kakaoCardStyle[key];
     return `<div class="kt-style-group" style="margin-bottom:10px;">
@@ -1285,12 +1314,15 @@ function buildKakaoCardStyleCard(){
             <input type="checkbox" data-k="${key}" data-f="bold" ${s.bold?'checked':''} style="width:auto;"> 굵게
           </label>
         </div>
-        <div class="fieldrow" style="margin-bottom:0;">
+        <div class="fieldrow" style="margin-bottom:4px;">
           <label>정렬</label>
-          <select data-k="${key}" data-f="align" style="flex:1;">
+          <select data-k="${key}" data-f="align" style="flex:0 0 86px;">
             <option value="left" ${s.align==='left'?'selected':''}>왼쪽</option>
             <option value="center" ${s.align==='center'?'selected':''}>가운데</option>
             <option value="right" ${s.align==='right'?'selected':''}>오른쪽</option>
+          </select>
+          <select data-k="${key}" data-f="font" style="flex:1;margin-left:6px;font-family:${s.font||KAKAO_FONT_OPTIONS[0].value};">
+            ${fontOptionsHTML(s.font||KAKAO_FONT_OPTIONS[0].value)}
           </select>
         </div>
       </div>`;
@@ -2244,7 +2276,8 @@ function fmtWon(v){
 }
 
 function kakaoStyleAttr(styleObj){
-  return `font-size:${styleObj.size}px;color:${styleObj.color};font-weight:${styleObj.bold?700:400};text-align:${styleObj.align};`;
+  const fontFamily = styleObj.font || KAKAO_FONT_OPTIONS[0].value;
+  return `font-size:${styleObj.size}px;color:${styleObj.color};font-weight:${styleObj.bold?700:400};text-align:${styleObj.align};font-family:${fontFamily};`;
 }
 
 function kakaoDescCardHTML(item){
@@ -2690,6 +2723,7 @@ async function exportKakao(){
       if(it.type==='desc'){
         stage.innerHTML = kakaoDescCardHTML(it.item);
         await waitImages(stage);
+        if(document.fonts && document.fonts.ready) await document.fonts.ready;
         const target = stage.querySelector('.kt-card');
         const canvas = await html2canvas(target, { scale:2, useCORS:true, backgroundColor:'#ffffff' });
         results.push({ name, dataUrl: canvas.toDataURL('image/png') });
